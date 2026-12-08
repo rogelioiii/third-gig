@@ -1,0 +1,287 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Third Gig</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Third Gig">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="static/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body class="tablet">
+<header class="top">
+  <img src="static/logo.svg" class="logo" alt="">
+  <div class="brand">Third Gig</div>
+  <div class="combo songCombo" id="songCombo"></div>
+  <button id="saveSong" class="hide-stage" title="Save the backtrack, chords and all settings as one song">💾 Save song</button>
+  <button class="danger hide-stage" id="delSong" title="Delete this song (keeps the backtrack and chords)">✕</button>
+  <span class="grow"></span>
+  <button class="secondary" id="themeBtn" title="Switch between dark (night) and light (daylight) colours">☀️ Light</button>
+  <button class="secondary toggle" id="videoBtn" title="Turn the video off to save laptop power">🎬 Video: On</button>
+  <button class="secondary toggle" id="backBtn" title="Turn the backtrack off for chords only">🎵 Backtrack: On</button>
+  <button class="secondary" id="stageBtn">Stage mode</button>
+  <button class="secondary hide-stage" id="setlistBtn" title="Set lists and gig mode">📋 Set lists</button>
+  <button class="secondary hide-stage" id="toolsBtn" title="Batch prepare, backup and restore">🧰 Tools</button>
+  <button class="secondary hide-stage" id="homeBtn" title="Back to the welcome screen">🏠</button>
+  <button class="danger" id="exitBtn" title="Close Third Gig">⏻ Exit</button>
+</header>
+
+<!-- Welcome screen -->
+<div class="overlay" id="welcome">
+  <div class="welcomeCard">
+    <svg class="heroLogo anim" viewBox="0 0 64 64" aria-label="Third Gig logo">
+      <defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#ffcc4d"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>
+      <path class="pickFill" d="M32 3C49 3 61 9 61 22C61 38 45 54 32 61C19 54 3 38 3 22C3 9 15 3 32 3Z" fill="url(#hg)"/>
+      <path class="pickLine" d="M32 3C49 3 61 9 61 22C61 38 45 54 32 61C19 54 3 38 3 22C3 9 15 3 32 3Z" fill="none" stroke="#ffcc4d" stroke-width="1.5"/>
+      <g fill="#1a1208">
+        <rect class="bar b1" x="18.5" y="20" width="6" height="20" rx="3"/>
+        <rect class="bar b2" x="29" y="14" width="6" height="32" rx="3"/>
+        <rect class="bar b3" x="39.5" y="20" width="6" height="20" rx="3"/>
+      </g>
+    </svg>
+    <h1 class="heroName anim">Third Gig</h1>
+    <div class="tagline anim">Your backtrack, your chords, your stage.</div>
+    <div class="heroButtons anim">
+      <button id="wGig">🎤 Start a gig</button>
+      <button class="secondary" id="wOpen">🎵 Play a song</button>
+      <button class="secondary" id="wNew">➕ New backtrack</button>
+      <button class="secondary" id="wChords">🎼 Chords only</button>
+    </div>
+    <div class="recentTitle" id="recentTitle">My songs</div>
+    <div class="recent" id="recent"></div>
+    <button class="linkBtn" id="wSkip">Go to the app →</button>
+  </div>
+</div>
+
+<!-- Set lists -->
+<div class="modal" id="setlistModal" hidden>
+  <div class="modalCard wide">
+    <div class="modalHead"><h2>📋 Set lists</h2><button class="secondary" data-close>✕</button></div>
+    <div class="row">
+      <div class="combo" id="setlistCombo"></div>
+      <button class="secondary" id="slNew">➕ New set list</button>
+      <button class="danger" id="slDelete" title="Delete this set list (songs are kept)">✕</button>
+    </div>
+    <div id="slBody" hidden>
+      <div class="row" style="margin-top:10px">
+        <label>Name <input type="text" id="slName"></label>
+        <div class="combo" id="slAddCombo"></div>
+      </div>
+      <ol class="slSongs" id="slSongs"></ol>
+      <div class="status" id="slStatus"></div>
+      <div class="row">
+        <button class="secondary" id="slCheck">✅ Check offline</button>
+        <button class="secondary" id="slPrepare" hidden>🔧 Prepare what's missing</button>
+        <button class="secondary" id="slSend" title="Send this set list to the tablet">📱 Send to tablet</button>
+        <span class="grow"></span>
+        <button id="slStart" class="bigBtn">▶ Start gig</button>
+      </div>
+    </div>
+    <div class="muted" id="slEmpty">Pick a set list above, or make a new one.</div>
+  </div>
+</div>
+
+<!-- Tools -->
+<div class="modal" id="toolsModal" hidden>
+  <div class="modalCard wide">
+    <div class="modalHead"><h2>🧰 Tools</h2><button class="secondary" data-close>✕</button></div>
+    <div class="tabs"><button id="tabBatch" class="tab on">📥 Batch prepare</button><button id="tabBackup" class="tab">💾 Backup &amp; restore</button><button id="tabTablet" class="tab">📱 Tablet</button></div>
+
+    <div id="paneBatch">
+      <p class="muted">Paste YouTube links, one per line. Add an Ultimate Guitar link on the same line and the song
+        is saved ready to play, chords included. They are made one after another, so you can leave it running overnight.
+        Keep the black window open.</p>
+      <textarea id="batchText" placeholder="https://www.youtube.com/watch?v=...   https://tabs.ultimate-guitar.com/tab/...
+https://www.youtube.com/watch?v=..."></textarea>
+      <div class="row"><button id="batchAdd">Add to queue</button>
+        <span class="grow"></span>
+        <button class="secondary small" id="batchClear">Clear finished</button>
+        <button class="secondary small" id="batchCancel">Cancel waiting</button></div>
+      <div class="status" id="batchStatus"></div>
+      <ol class="queue" id="queue"></ol>
+    </div>
+
+    <div id="paneTablet" hidden>
+      <h3>Send songs to your tablet over Wi-Fi</h3>
+      <p class="muted">The laptop and tablet must be on the same Wi-Fi. If Windows asks about the firewall, click <b>Allow</b>.</p>
+      <div class="row"><button id="shareStart">📶 Start Wi-Fi sharing</button><button class="secondary" id="shareStop" hidden>Stop sharing</button></div>
+      <div id="shareBox" class="shareBox" hidden>
+        <div id="shareQr" class="shareQr"></div>
+        <div><p>Scan this with the tablet's camera, or type this address in the tablet's browser:</p>
+          <p class="shareUrl" id="shareUrl"></p><p>Code: <b class="shareCode" id="shareCode"></b></p>
+          <p class="muted">Then tap a song or set list to download it, and import it in Third Gig on the tablet.</p></div>
+      </div>
+      <h3>Or save a package file (for Bluetooth, Nearby Share, email or a cloud drive)</h3>
+      <div class="row">
+        <div class="combo" id="pkgCombo"></div>
+        <label><input type="checkbox" id="pkgVideo" checked> Include video</label>
+        <button id="pkgMake">💾 Save package file</button>
+      </div>
+      <div class="status" id="pkgStatus"></div>
+      <div class="row"><button class="secondary small" id="pkgOpen" hidden>📂 Open Exports folder</button></div>
+    </div>
+
+    <div id="paneBackup" hidden>
+      <h3>Back up everything</h3>
+      <p class="muted">Saves all songs, backtracks, chords and set lists into one ".thirdgig" file.
+        Plug in a USB drive first if you want it there.</p>
+      <div id="locations" class="locations"></div>
+      <div class="row"><input type="text" id="customFolder" placeholder="…or type a folder, e.g. D:\ThirdGig">
+        <button class="secondary small" id="refreshLoc">↻ Find USB drives</button></div>
+      <div class="row" style="margin-top:8px"><button id="backupNow">💾 Back up now</button></div>
+      <div class="status" id="backupStatus"></div>
+      <h3>Restore from a backup</h3>
+      <div class="row"><button class="secondary" id="findBackups">🔎 Find backups in the chosen place</button></div>
+      <ul class="backupFiles" id="backupFiles"></ul>
+      <div class="status" id="restoreStatus"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Gig mode bar -->
+<div id="gigBar" hidden>
+  <button class="secondary small" id="gigExit" title="Leave gig mode">✕ Exit gig</button>
+  <div class="gigInfo"><div class="gigNow" id="gigNow"></div><div class="gigNext" id="gigNext"></div></div>
+  <div class="gigButtons">
+    <button class="secondary gigBtn" id="gigPrev">⏮ Prev</button>
+    <button class="gigBtn gigPlay" id="gigPlay">▶ Play</button>
+    <button class="secondary gigBtn" id="gigNextBtn">Next ⏭</button>
+  </div>
+  <div class="gigScroll"><span class="muted">Scroll</span>
+    <button class="secondary small" id="gigSlower">−</button><button class="secondary small" id="gigFaster">+</button></div>
+</div>
+
+<!-- Goodbye screen -->
+<div class="overlay" id="goodbye" hidden>
+  <div class="welcomeCard">
+    <img src="static/logo.svg" class="heroLogo" alt="Third Gig logo">
+    <h1 class="heroName">Third Gig</h1>
+    <div class="tagline">Great gig! See you at the next one. 🎸</div>
+    <p class="muted">Third Gig is closed. You can close this browser tab now.</p>
+  </div>
+</div>
+
+<div class="split" id="split">
+  <!-- ================= LEFT: backtrack ================= -->
+  <section id="left" class="pane">
+    <div class="row hide-stage">
+      <div class="combo" id="trackCombo"></div>
+      <input type="text" id="ytUrl" placeholder="Paste a YouTube link for a new backtrack">
+      <button id="make">Make backtrack</button>
+      <button class="danger" id="delTrack" title="Delete this backtrack">✕</button>
+    </div>
+    <div class="status" id="status"></div>
+    <div class="videoBox" id="videoBox">
+      <video id="video" muted playsinline preload="auto"></video>
+      <div class="noVideo" id="noVideo">Choose a song or a backtrack above</div>
+      <div class="countdown" id="countdown"></div>
+    </div>
+
+    <div class="transport">
+      <button id="play" disabled>▶</button>
+      <input type="range" id="seek" min="0" max="1000" value="0">
+      <span class="time" id="time">0:00 / 0:00</span>
+    </div>
+
+    <div class="beatRow">
+      <div class="beatLight" id="beatLight"></div>
+      <div class="countBig" id="countBig"></div>
+      <div><div class="big" id="barBeat">–</div><div class="muted">bar . beat</div></div>
+      <div><div class="big" id="bpm">–</div><div class="muted">BPM</div></div>
+      <div><div class="big" id="musicStart">–</div><div class="muted">music starts</div></div>
+      <div class="opts">
+        <label><input type="checkbox" id="countIn" checked> 4-beat count-in</label>
+        <label><input type="checkbox" id="clickOn"> Click during song</label>
+        <button class="secondary small" id="toStart" title="Jump to just before the music starts">⏮ To music start</button>
+      </div>
+    </div>
+
+    <div class="keyRow">
+      <span>Music key</span>
+      <button class="secondary small" id="pitchDown">♭ −1</button>
+      <span class="key" id="pitchVal">Original</span>
+      <button class="secondary small" id="pitchUp">♯ +1</button>
+      <label title="When ticked, changing the music key also changes the chords, and the other way round">
+        <input type="checkbox" id="linked" checked> Change chords with it</label>
+    </div>
+    <div class="row hide-stage" style="margin-top:10px">
+      <button class="secondary" id="exportBtn" title="Save this song as an MP3 with your current mixer levels and key">⬇ Export MP3</button>
+      <button class="secondary" id="openExports" hidden>📂 Open Exports folder</button>
+    </div>
+    <button id="upgrade" hidden>Add video &amp; tempo to this song</button>
+
+    <details class="mixer hide-stage" open>
+      <summary>Mixer</summary>
+      <div class="mixGrid" id="mixGrid"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="secondary small" id="moreMix">More: drums, bass, keys ▾</button>
+        <button class="secondary small" id="resetMix" title="Vocals muted, guitar 25%, everything else 100%">↺ Reset mix</button>
+      </div>
+    </details>
+    <div class="muted hide-stage" style="margin-top:8px">Spacebar = play / pause.</div>
+  </section>
+
+  <div id="divider" title="Drag to resize"></div>
+
+  <!-- ================= RIGHT: chords ================= -->
+  <section id="right" class="pane">
+    <div class="row hide-stage">
+      <div class="combo" id="sheetCombo"></div>
+      <input type="text" id="ugUrl" placeholder="Paste an Ultimate Guitar link">
+      <button id="fetch">Get chords</button>
+      <button class="secondary" id="pasteBtn">Paste</button>
+    </div>
+    <div class="status hide-stage" id="status2"></div>
+
+    <div id="pasteBox">
+      <div class="row">
+        <input type="text" id="inTitle" placeholder="Song title">
+        <input type="text" id="inArtist" placeholder="Artist">
+      </div>
+      <textarea id="inText" placeholder="Paste lyrics with chords here. Chords go on their own line above the words, like:
+
+[Verse]
+G          D
+Hello my friend"></textarea>
+      <div class="row"><button id="saveText">Save chords</button>
+        <button class="secondary" id="cancelPaste">Cancel</button></div>
+    </div>
+
+    <div id="sheetView" hidden>
+      <div class="row toolbar">
+        <button class="secondary" id="down">♭ −1</button>
+        <span class="key" id="key">Original key</span>
+        <button class="secondary" id="up">♯ +1</button>
+        <label title="Show the chords as shapes to play with a capo">Capo <select id="capoSel">
+          <option value="0">None</option><option>1</option><option>2</option><option>3</option><option>4</option>
+          <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
+        <button class="secondary" id="simplify" title="Show basic chords only (Cmaj7 → C, Am7 → Am, G/B → G)">Simplify: Off</button>
+        <button class="secondary" id="flats">Use flats</button>
+        <button class="secondary" id="smaller">A−</button>
+        <button class="secondary" id="bigger">A+</button>
+        <span class="sep"></span>
+        <button class="secondary" id="scrollBtn">Auto-scroll: Off</button>
+        <label title="Auto-scroll speed">Speed <input type="range" id="speed" min="1" max="20" value="4"></label>
+        <output id="speedVal">4</output>
+        <span class="sep hide-stage"></span>
+        <button class="secondary hide-stage" id="edit">Edit</button>
+        <button class="danger hide-stage" id="delSheet" title="Delete these chords">✕</button>
+      </div>
+      <div id="capoHint" class="capoHint" hidden></div>
+      <div id="syncHint" class="muted hide-stage"></div>
+      <div id="sheetScroll">
+        <h2 id="songTitle"></h2>
+        <div id="songArtist"></div>
+        <div id="sheet"></div>
+      </div>
+    </div>
+    <div class="muted" id="noSheet">Choose chords above, or paste an Ultimate Guitar link.</div>
+  </section>
+</div>
+
+<script src="static/tablet.js"></script>
+</body></html>
