@@ -186,8 +186,13 @@ $('pkgMake').onclick = async () => {
 };
 $('pkgOpen').onclick = () => api('/api/open-exports', { json: {} });
 $('shareStart').onclick = async () => {
-  const r = await api('/api/share/start', { method: 'POST' });
-  $('shareQr').innerHTML = r.qr; $('shareUrl').textContent = r.url; $('shareCode').textContent = r.code;
+  say('shareStatus', 'Starting…');
+  let r;
+  try { r = await api('/api/share/start', { method: 'POST' }); }
+  catch (e) { say('shareStatus', e.message, true); return; }
+  $('shareQr').innerHTML = r.qr || '<p class="muted">No QR picture: run setup-windows.bat again to get it. Typing the address works too.</p>';
+  $('shareUrl').textContent = r.url; $('shareCode').textContent = r.code;
+  say('shareStatus', '');
   $('shareBox').hidden = false; $('shareStop').hidden = false; $('shareStart').textContent = '🔄 New code';
 };
 $('shareStop').onclick = async () => {

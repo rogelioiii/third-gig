@@ -495,26 +495,73 @@ function buildUnits(lines) {
   return { kinds, units: out };
 }
 
+/* On a phone the chords get a bit smaller, and long lines wrap with the chords staying above the right words.
+   A+ / A- still make them bigger or smaller. */
+const PHONE = matchMedia('(max-width: 700px), (max-height: 500px)');
+let shownFont = 20;
+function charWidth(px) {          // width of one letter in the chord font, measured once per size
+  const c = charWidth.c || (charWidth.c = document.createElement('canvas').getContext('2d'));
+  c.font = `${px}px ${getComputedStyle($('sheet')).fontFamily}`;
+  return c.measureText('MMMMMMMMMM').width / 10;
+}
+function phoneLayout(lines) {
+  const base = S.fontSize || 20;
+  if (!PHONE.matches && !IS_TABLET) { shownFont = base; return 0; }
+  const avail = ($('sheetScroll').clientWidth || window.innerWidth) - 14;
+  const lens = lines.map(l => l.replace(/\s+$/, '').length).filter(n => n).sort((x, y) => x - y);
+  const longest = Math.max(20, lens[Math.floor(lens.length * 0.95)] || 0);
+  const fit = avail / (longest * charWidth(100) / 100);           // size that fits the longest line
+  shownFont = Math.round(Math.max(base * 0.8, Math.min(base, fit)));
+  return Math.max(12, Math.floor(avail / charWidth(shownFont)));  // letters per line
+}
+const nonSpace = ch => ch !== undefined && ch !== ' ';
+function splitPair(c, l, cols) {  // cut a chord line + lyric line at the same places
+  const out = []; let pos = 0;
+  const len = Math.max(c.length, l.length);
+  while (len - pos > cols) {
+    let cut = 0;
+    for (let k = pos + cols; k > pos + cols * 0.4; k--)
+      if (!(nonSpace(c[k - 1]) && nonSpace(c[k])) && (l[k] === ' ' || l[k - 1] === ' ' || k >= l.length)) { cut = k; break; }
+    if (!cut) for (let k = pos + cols; k > pos + cols * 0.4; k--) if (!(nonSpace(c[k - 1]) && nonSpace(c[k]))) { cut = k; break; }
+    if (!cut) cut = pos + cols;
+    out.push([c.slice(pos, cut), l.slice(pos, cut)]); pos = cut;
+  }
+  out.push([c.slice(pos), l.slice(pos)]);
+  return out.map(([cs, ls], i) => {
+    if (!i) return [cs, ls];
+    const lead = t => t.length - t.trimStart().length;
+    const k = ls.trim() ? Math.min(lead(cs), lead(ls)) : lead(cs);
+    return [cs.slice(k), ls.slice(k)];
+  });
+}
+
 function render() {
   if (!sheet) return;
   const steps = wrapT((S.transpose || 0) - (S.capo || 0)), flats = !!S.flats, lines = sheet.text.split('\n');
   const b = buildUnits(lines); units = b.units;
+  const cols = phoneLayout(lines);
   const unitOf = {}; units.forEach((u, k) => u.lines.forEach(l => unitOf[l] = k));
+  const chordHTML = t => esc(t).replace(/\S+/g, x => isChord(x) ? '<span class="chord">' + x + '</span>' : x);
   const html = []; let open = -1;
-  lines.forEach((line, i) => {
-    let h;
-    if (b.kinds[i] === 'lyric' && hasInline(line))
-      h = esc(line).replace(/\[([A-G][^\]\s]*)\]/g, (all, c) => isChord(c) ? '<span class="chord">[' + esc(transposeChord(c, steps, flats)) + ']</span>' : all);
-    else if (b.kinds[i] === 'section') h = '<span class="section">' + esc(line) + '</span>';
-    else if (b.kinds[i] === 'chords') h = transposeLine(line, steps, flats).replace(/\S+/g, t => isChord(t) ? '<span class="chord">' + esc(t) + '</span>' : esc(t));
-    else h = esc(line);
+  const line = h => html.push('<div class="line">' + (h || ' ') + '</div>');
+  lines.forEach((raw, i) => {
     const k = unitOf[i];
     if (k !== undefined && units[k].lines[0] === i) { html.push(`<div class="unit" data-u="${k}">`); open = k; }
-    html.push('<div class="line">' + (h || ' ') + '</div>');
+    const kind = b.kinds[i];
+    if (kind === 'lyric' && hasInline(raw))
+      line(esc(raw).replace(/\[([A-G][^\]\s]*)\]/g, (all, c) => isChord(c) ? '<span class="chord">[' + esc(transposeChord(c, steps, flats)) + ']</span>' : all));
+    else if (kind === 'section') line('<span class="section">' + esc(raw) + '</span>');
+    else if (kind === 'chords' && cols && b.kinds[i + 1] === 'lyric' && unitOf[i + 1] === k && !hasInline(lines[i + 1])) {
+      splitPair(transposeLine(raw, steps, flats), lines[i + 1], cols).forEach(([c, l]) => { line(chordHTML(c)); line(esc(l)); });
+    } else if (kind === 'lyric' && cols && b.kinds[i - 1] === 'chords' && unitOf[i - 1] === k && !hasInline(raw)) {
+      /* already drawn together with its chords */
+    } else if (kind === 'chords') line(chordHTML(transposeLine(raw, steps, flats)));
+    else line(esc(raw));
     if (open >= 0 && units[open].lines[units[open].lines.length - 1] === i) { html.push('</div>'); open = -1; }
   });
   $('sheet').innerHTML = html.join('');
-  $('sheet').style.fontSize = (S.fontSize || 20) + 'px';
+  $('sheet').classList.toggle('wrap', !!cols);
+  $('sheet').style.fontSize = shownFont + 'px';
   $('songTitle').textContent = sheet.title || 'Untitled';
   $('songArtist').textContent = sheet.artist || '';
   const T = S.transpose || 0;
@@ -525,6 +572,11 @@ function render() {
   updateSyncHint(); updateCapo();
 }
 
+let refit = 0;
+const refitSoon = () => { clearTimeout(refit); refit = setTimeout(() => { if (sheet) render(); }, 150); };
+window.addEventListener('resize', () => { if (PHONE.matches || IS_TABLET) refitSoon(); });
+if (PHONE.addEventListener) PHONE.addEventListener('change', refitSoon);
+
 /* --- auto-scroll (simple, by speed) --- */
 let scrollCarry = 0;
 function scrollActive() {
@@ -534,7 +586,7 @@ function scrollActive() {
 }
 function scrollTick(dt) {
   if (!scrollActive()) return;
-  scrollCarry += dt * S.scrollSpeed * 4 * (S.fontSize / 20);
+  scrollCarry += dt * S.scrollSpeed * 4 * (shownFont / 20);
   const px = Math.floor(scrollCarry);
   if (px) { scrollCarry -= px; $('sheetScroll').scrollTop += px; }
 }

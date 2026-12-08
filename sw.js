@@ -1,7 +1,7 @@
 // Third Gig tablet: this service worker makes the app work offline and acts as the
 // "laptop server" on the tablet, answering the same /api, /audio and /video requests
 // from songs stored on the tablet (IndexedDB).
-const VERSION = 'thirdgig-tablet-v7';
+const VERSION = 'thirdgig-tablet-v8';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'static/style.css', 'static/app.js', 'static/gig.js',
   'static/tablet.js', 'static/pitch-worklet.js', 'static/logo.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

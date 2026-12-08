@@ -4,7 +4,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
-  "orientation": "landscape",
+  "orientation": "any",
   "background_color": "#111111",
   "theme_color": "#111111",
   "description": "Backtracks, chords and set lists for live gigs - works offline.",
