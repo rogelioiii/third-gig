@@ -360,3 +360,6 @@ body.tablet .brand { white-space: nowrap; }
 .installHint { background: #3a2a10; color: #fff; border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; font-size: 15px; line-height: 1.4; }
 body.light .installHint { background: #fff1d6; color: #111; }
 .overlay { align-items: flex-start; } .overlay > .welcomeCard { margin: auto; }
+.storageList .storeHead { list-style: none; margin: 12px 0 4px -18px; font-weight: 700; color: #ccc; }
+body.light .storageList .storeHead { color: #333; }
+.storageList li button { margin: 4px 0 4px 8px; }

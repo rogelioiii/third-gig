@@ -147,38 +147,75 @@ async function importPackage(file) {
   }
 }
 
-async function drawStorage() {
+async function drawStorage(freedMsg) {
   const box = $('storageList'); if (!box) return;
   const sizes = {}; let total = 0;
   await tgAll((k, v) => { const sz = v && v.size || 0; total += sz; const m = k.match(/^tracks\/([^/]+)\//); if (m) sizes[m[1]] = (sizes[m[1]] || 0) + sz; });
-  const list = await api('/api/songs');
+  const [list, sets] = await Promise.all([api('/api/songs'), api('/api/setlists')]);
+  const MB = n => Math.max(1, Math.round(n / 1e6)) + ' MB';
+
+  // files only this song uses (a backtrack or chords shared with another song stay)
+  async function songKeys(ids) {
+    const gone = list.filter(x => ids.includes(x.id)), keep = list.filter(x => !ids.includes(x.id));
+    const keys = gone.map(x => `songs/${x.id}.json`);
+    for (const x of gone) {
+      if (x.track_id && !keep.some(y => y.track_id === x.track_id))
+        await tgAll(k => { if (k.startsWith(`tracks/${x.track_id}/`) && !keys.includes(k)) keys.push(k); });
+      if (x.sheet_id && !keep.some(y => y.sheet_id === x.sheet_id) && !keys.includes(`sheets/${x.sheet_id}.json`)) keys.push(`sheets/${x.sheet_id}.json`);
+    }
+    return keys;
+  }
+  async function removeSongs(ids, extraKeys = []) {
+    const keys = [...await songKeys(ids), ...extraKeys];
+    // take the removed songs out of the set lists that stay
+    for (const sl of sets) if (!extraKeys.includes(`setlists/${sl.id}.json`) && sl.songs.some(id => ids.includes(id)))
+      await tgPut(`setlists/${sl.id}.json`, new Blob([JSON.stringify({ ...sl, songs: sl.songs.filter(id => !ids.includes(id)) })], { type: 'application/json' }));
+    const before = total;
+    await tgDelete(keys);
+    await loadSongs(); loadTrackList(); loadSheetList(); if (typeof loadSetlists === 'function') loadSetlists();
+    let after = 0; await tgAll((k, v) => { after += v && v.size || 0; });
+    drawStorage(`Removed. Freed ${MB(before - after)}.`);
+  }
+  const sizeOf = ids => { const t = new Set(list.filter(x => ids.includes(x.id) && x.track_id).map(x => x.track_id)); let n = 0; t.forEach(id => n += sizes[id] || 0); return n; };
+  const btn = (text, cls, fn) => { const b = document.createElement('button'); b.className = cls + ' small'; b.textContent = text; b.onclick = fn; return b; };
+
   box.innerHTML = '';
+  if (sets.length) box.append(Object.assign(document.createElement('li'), { className: 'storeHead', textContent: '📋 Set lists' }));
+  for (const sl of sets) {
+    const li = document.createElement('li');
+    li.append(`${sl.name}  `, Object.assign(document.createElement('small'), { textContent: `${sl.songs.length} songs · ${MB(sizeOf(sl.songs))}  ` }));
+    li.append(btn('Remove list', 'secondary', async () => {
+      if (!confirm(`Remove the set list "${sl.name}"? Its songs stay on this device.`)) return;
+      await tgDelete([`setlists/${sl.id}.json`]); if (typeof loadSetlists === 'function') loadSetlists(); drawStorage('Set list removed. Songs kept.');
+    }));
+    li.append(btn('Remove list + songs', 'danger', async () => {
+      if (!confirm(`Remove "${sl.name}" and its ${sl.songs.length} songs from this device?\n\nThis frees about ${MB(sizeOf(sl.songs))}. Everything stays on your laptop.`)) return;
+      await removeSongs(sl.songs, [`setlists/${sl.id}.json`]);
+    }));
+    box.appendChild(li);
+  }
+  box.append(Object.assign(document.createElement('li'), { className: 'storeHead', textContent: '🎵 Songs' }));
   for (const s of list) {
     const li = document.createElement('li');
-    const mb = s.track_id && sizes[s.track_id] ? Math.round(sizes[s.track_id] / 1e6) + ' MB' : 'chords only';
-    li.append(`${s.name}  `, Object.assign(document.createElement('small'), { textContent: mb + '  ' }));
-    const b = document.createElement('button'); b.className = 'danger small'; b.textContent = 'Remove';
-    b.onclick = async () => {
-      if (!confirm(`Remove "${s.name}" from this tablet? (It stays on your laptop.)`)) return;
-      const keys = [`songs/${s.id}.json`];
-      const others = list.filter(x => x.id !== s.id);
-      if (s.track_id && !others.some(x => x.track_id === s.track_id)) await tgAll((k) => { if (k.startsWith(`tracks/${s.track_id}/`)) keys.push(k); });
-      if (s.sheet_id && !others.some(x => x.sheet_id === s.sheet_id)) keys.push(`sheets/${s.sheet_id}.json`);
-      await tgDelete(keys); await loadSongs(); loadTrackList(); loadSheetList(); drawStorage();
-    };
-    li.appendChild(b); box.appendChild(li);
+    const size = s.track_id && sizes[s.track_id] ? MB(sizes[s.track_id]) : 'chords only';
+    li.append(`${s.name}  `, Object.assign(document.createElement('small'), { textContent: size + '  ' }));
+    li.append(btn('Remove', 'danger', async () => {
+      if (!confirm(`Remove "${s.name}" from this device?\n\nThis frees about ${s.track_id ? MB(sizes[s.track_id] || 0) : '0 MB'}. It stays on your laptop.`)) return;
+      await removeSongs([s.id]);
+    }));
+    box.appendChild(li);
   }
-  if (!list.length) box.innerHTML = '<li class="muted">No songs on this tablet yet.</li>';
+  if (!list.length) box.append(Object.assign(document.createElement('li'), { className: 'muted', textContent: 'No songs on this device yet.' }));
   let free = '';
   if (navigator.storage && navigator.storage.estimate) { const e = await navigator.storage.estimate(); free = ` · about ${Math.round((e.quota - e.usage) / 1e9)} GB free for Third Gig`; }
-  $('storageInfo').textContent = `Using ${Math.round(total / 1e6)} MB${free}`;
+  $('storageInfo').textContent = (freedMsg ? freedMsg + ' ' : '') + `Using ${Math.round(total / 1e6)} MB${free}`;
 }
 
 function tabletSetup() {
   // Import button in the header and on the welcome page
   const btn = Object.assign(document.createElement('button'), { id: 'importBtn', className: 'hide-stage', textContent: '📥 Import' });
   $('setlistBtn').before(btn);
-  const wb = Object.assign(document.createElement('button'), { className: 'secondary', textContent: '📥 Import songs' });
+  const wb = Object.assign(document.createElement('button'), { className: 'secondary', textContent: '📥 Import / remove songs' });
   $('wOpen').after(wb);
   const modal = document.createElement('div');
   modal.className = 'modal'; modal.id = 'importModal'; modal.hidden = true;
@@ -193,7 +230,7 @@ function tabletSetup() {
     </ol>
     <label class="pickFile">📂 Choose a .thirdgig file<input type="file" id="importFile" accept=".thirdgig,application/zip,application/octet-stream" hidden></label>
     <div class="status" id="importStatus"></div>
-    <h3>Songs on this tablet</h3>
+    <h3>On this device (remove any time, even offline)</h3>
     <div class="muted" id="storageInfo"></div>
     <ul class="storageList" id="storageList"></ul>
   </div>`;
