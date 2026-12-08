@@ -1,19 +1,38 @@
 // Third Gig tablet: start-up, importing song packages (.thirdgig) and managing storage.
+// A small "loading" note (in index.html) stays on screen until the app is ready, and shows any problem.
+function bootNote(msg) { const el = document.getElementById('boot'); if (el) el.querySelector('p').innerHTML = msg; }
+window.addEventListener('error', e => bootNote('Something went wrong: ' + (e.message || 'a file did not load') +
+  '<br><br>Try closing this page and opening the link again in <b>Chrome</b> (Android) or <b>Safari</b> (iPad/iPhone).'));
 (async function boot() {
-  if (!('serviceWorker' in navigator)) {
-    document.body.innerHTML = '<p style="padding:30px;font-size:20px">Please open Third Gig in Chrome (Android) or Safari (iPad).</p>';
-    return;
+  try {
+    if (!('serviceWorker' in navigator) || !window.indexedDB) {
+      bootNote('This browser can\'t run Third Gig. Please open this link in <b>Chrome</b> (Android) or <b>Safari</b> (iPad/iPhone).');
+      return;
+    }
+    const reg = await navigator.serviceWorker.register('sw.js');
+    if (!navigator.serviceWorker.controller) {   // first visit: wait until the offline helper takes over this page
+      bootNote('Setting up Third Gig for offline use…');
+      await new Promise(res => {
+        navigator.serviceWorker.addEventListener('controllerchange', res, { once: true });
+        setTimeout(res, 10000);
+      });
+      if (!navigator.serviceWorker.controller) {
+        if (!sessionStorage.getItem('tg-reloaded')) { sessionStorage.setItem('tg-reloaded', '1'); location.reload(); return; }
+        bootNote('Third Gig could not finish setting up. Check the internet connection, then reload this page.<br><br>' +
+          'If it still doesn\'t work, open the link in <b>Chrome</b> (Android) or <b>Safari</b> (iPad/iPhone).');
+        return;
+      }
+    }
+    reg.update().catch(() => {});
+    for (const src of ['static/app.js', 'static/gig.js']) {
+      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error(src + ' did not load')); document.body.appendChild(s); });
+    }
+    tabletSetup();
+    document.getElementById('boot')?.remove();
+  } catch (err) {
+    bootNote('Third Gig could not start: ' + err.message + '<br><br>Check the internet connection and reload. ' +
+      'If it still doesn\'t work, open the link in <b>Chrome</b> (Android) or <b>Safari</b> (iPad/iPhone).');
   }
-  const reg = await navigator.serviceWorker.register('sw.js');
-  if (!navigator.serviceWorker.controller) {   // first visit: wait until the offline helper is ready, then reload once
-    await navigator.serviceWorker.ready;
-    if (!sessionStorage.getItem('tg-reloaded')) { sessionStorage.setItem('tg-reloaded', '1'); location.reload(); return; }
-  }
-  reg.update().catch(() => {});
-  for (const src of ['static/app.js', 'static/gig.js']) {
-    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.body.appendChild(s); });
-  }
-  tabletSetup();
 })();
 
 /* ---------- storage (shared with the service worker) ---------- */

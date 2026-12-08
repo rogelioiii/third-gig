@@ -163,9 +163,17 @@ document.addEventListener('keydown', e => {
 function showTab(which) {
   for (const t of ['Batch', 'Backup', 'Tablet']) { $('pane' + t).hidden = which !== t.toLowerCase(); $('tab' + t).classList.toggle('on', which === t.toLowerCase()); }
   if (which === 'backup') loadLocations();
-  if (which === 'tablet') loadPkgChoices();
+  if (which === 'tablet') { loadPkgChoices(); loadInstallQr(); }
 }
 $('tabTablet').onclick = () => showTab('tablet');
+async function loadInstallQr() {
+  if ($('installQr').dataset.done) return;
+  const r = await api('/api/install-qr').catch(() => null);
+  if (!r) return;
+  $('installUrl').textContent = r.url;
+  $('installQr').innerHTML = r.qr || '<p class="muted">No QR picture: run setup-windows.bat again to get it. Typing the address works too.</p>';
+  $('installQr').dataset.done = '1';
+}
 
 /* --- tablet: Wi-Fi sharing + package files --- */
 let pkgPick = '';

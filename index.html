@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="static/style.css">
 </head>
 <body class="tablet">
+<div id="boot" style="position:fixed;inset:0;z-index:500;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font:18px system-ui,sans-serif"><div><div style="font-size:34px;font-weight:800;color:#ff8a3c;margin-bottom:14px">Third Gig</div><p style="margin:0;line-height:1.5">Loading…</p></div></div>
 <header class="top">
   <img src="static/logo.svg" class="logo" alt="">
   <div class="brand">Third Gig</div>
@@ -106,7 +107,16 @@ https://www.youtube.com/watch?v=..."></textarea>
     </div>
 
     <div id="paneTablet" hidden>
-      <h3>Send songs to your tablet over Wi-Fi</h3>
+      <h3>Step 1 (once): install Third Gig on your phone or tablet</h3>
+      <div class="shareBox">
+        <div id="installQr" class="shareQr"></div>
+        <div><p>Scan this with the phone or tablet camera, or type this address in its browser:</p>
+          <p class="shareUrl" id="installUrl">https://rogelioiii.github.io/third-gig/</p>
+          <p><b>Android:</b> open it in Chrome, tap <b>⋮</b> → <b>Install app</b>.<br>
+            <b>iPad / iPhone:</b> open it in Safari, tap <b>Share</b> → <b>Add to Home Screen</b>.</p>
+          <p class="muted">The phone needs internet only for this step. After that, open Third Gig from its home screen icon.</p></div>
+      </div>
+      <h3>Step 2: send songs to it over Wi-Fi</h3>
       <p class="muted">The laptop and tablet must be on the same Wi-Fi. If Windows asks about the firewall, click <b>Allow</b>.</p>
       <div class="row"><button id="shareStart">📶 Start Wi-Fi sharing</button><button class="secondary" id="shareStop" hidden>Stop sharing</button></div>
       <div class="status" id="shareStatus"></div>
