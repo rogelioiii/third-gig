@@ -29,6 +29,7 @@ window.addEventListener('error', e => bootNote('Something went wrong: ' + (e.mes
     }
     tabletSetup();
     document.getElementById('boot')?.remove();
+    showInstallHint();
   } catch (err) {
     bootNote('Third Gig could not start: ' + err.message + '<br><br>Check the internet connection and reload. ' +
       'If it still doesn\'t work, open the link in <b>Chrome</b> (Android) or <b>Safari</b> (iPad/iPhone).');
@@ -203,4 +204,19 @@ function tabletSetup() {
   $('importFile').onchange = e => { const f = e.target.files[0]; if (f) importPackage(f); e.target.value = ''; };
   // first launch with no songs: point straight to import
   api('/api/songs').then(list => { if (!list.length) $('recentTitle').hidden = true; });
+}
+
+/* ---------- "install me" hint while running in a normal browser tab ---------- */
+function showInstallHint() {
+  const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
+  if (installed) return;
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const box = document.createElement('div');
+  box.className = 'installHint';
+  box.innerHTML = '<b>Not installed yet.</b> ' + (ios
+    ? 'Tap <b>Share</b> → <b>Add to Home Screen</b>, then open Third Gig from the home screen.'
+    : 'Tap <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>), then open Third Gig from the home screen.') +
+    ' Your songs then work offline.';
+  const card = document.querySelector('#welcome .welcomeCard');
+  if (card) card.insertBefore(box, card.querySelector('.heroButtons'));
 }

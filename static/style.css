@@ -353,3 +353,6 @@ body.tablet .brand { white-space: nowrap; }
 }
 #sheet.wrap .line { white-space: pre-wrap; }
 #sheetView > *:not(#sheetScroll), #right > *:not(#sheetView) { flex-shrink: 0; }
+.installHint { background: #3a2a10; color: #fff; border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; font-size: 15px; line-height: 1.4; }
+body.light .installHint { background: #fff1d6; color: #111; }
+.overlay { align-items: flex-start; } .overlay > .welcomeCard { margin: auto; }
