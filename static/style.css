@@ -1,6 +1,8 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+:root { color-scheme: dark; }
+body.light { color-scheme: light; }
 body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #111; color: #eee; display: flex; flex-direction: column; overflow: hidden; }
 input[type=text], textarea, select { background: #222; color: #eee; border: 1px solid #444;
@@ -353,6 +355,8 @@ body.tablet .brand { white-space: nowrap; }
 }
 #sheet.wrap .line { white-space: pre-wrap; }
 #sheetView > *:not(#sheetScroll), #right > *:not(#sheetView) { flex-shrink: 0; }
+.installHint button { margin: 10px 0 6px; font-size: 18px; padding: 12px 20px; }
+.installHint .how { margin-top: 6px; }
 .installHint { background: #3a2a10; color: #fff; border-radius: 8px; padding: 10px 14px; margin: 0 0 18px; font-size: 15px; line-height: 1.4; }
 body.light .installHint { background: #fff1d6; color: #111; }
 .overlay { align-items: flex-start; } .overlay > .welcomeCard { margin: auto; }

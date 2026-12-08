@@ -207,16 +207,28 @@ function tabletSetup() {
 }
 
 /* ---------- "install me" hint while running in a normal browser tab ---------- */
+let installEvent = null;
+window.addEventListener('beforeinstallprompt', e => {   // Chrome / Samsung Internet: we can show our own Install button
+  e.preventDefault(); installEvent = e;
+  const b = document.getElementById('installNow'); if (b) b.hidden = false;
+});
+window.addEventListener('appinstalled', () => document.querySelector('.installHint')?.remove());
 function showInstallHint() {
   const installed = matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone;
   if (installed) return;
-  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const ua = navigator.userAgent;
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const how = ios ? 'In Safari, tap <b>Share</b> → <b>Add to Home Screen</b>.'
+    : /SamsungBrowser/.test(ua) ? 'Tap the <b>⬇</b> icon in the address bar, or <b>☰ / ⋮</b> (bottom right) → <b>Add page to</b> → <b>Home screen</b>.'
+    : 'Tap <b>⋮</b> (top right) → <b>Install app</b> or <b>Add to Home screen</b>.';
   const box = document.createElement('div');
   box.className = 'installHint';
-  box.innerHTML = '<b>Not installed yet.</b> ' + (ios
-    ? 'Tap <b>Share</b> → <b>Add to Home Screen</b>, then open Third Gig from the home screen.'
-    : 'Tap <b>⋮</b> → <b>Install app</b> (or <b>Add to Home screen</b>), then open Third Gig from the home screen.') +
-    ' Your songs then work offline.';
+  box.innerHTML = '<b>Not installed yet.</b> Install Third Gig so your songs work offline:' +
+    '<div><button id="installNow" hidden>📲 Install Third Gig</button></div>' +
+    '<div class="how">' + how + ' Then open Third Gig from its home screen icon.</div>';
   const card = document.querySelector('#welcome .welcomeCard');
   if (card) card.insertBefore(box, card.querySelector('.heroButtons'));
+  const btn = document.getElementById('installNow');
+  btn.hidden = !installEvent;
+  btn.onclick = async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice.catch(() => {}); installEvent = null; btn.hidden = true; };
 }
