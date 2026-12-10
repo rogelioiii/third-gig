@@ -1,20 +1,35 @@
+/* fonts are stored with the app (static/fonts), so they work offline. Inter + JetBrains Mono, both SIL OFL. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/inter-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'JetBrains Mono'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url(fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+:root { --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, Menlo, 'DejaVu Sans Mono', monospace;
+  --chord: #ffc94a; --section: #7cc0ff; --lyric: #f2f2f2; }
+body.light { --chord: #c2410c; --section: #0b5cad; --lyric: #121212; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 :root { color-scheme: dark; }
 body.light { color-scheme: light; }
-body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+body { margin: 0; font-family: var(--ui); font-feature-settings: "cv11", "ss03";
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
   background: #111; color: #eee; display: flex; flex-direction: column; overflow: hidden; }
 input[type=text], textarea, select { background: #222; color: #eee; border: 1px solid #444;
-  border-radius: 6px; padding: 7px 9px; font-size: 14px; }
+  border-radius: 8px; padding: 7px 10px; font-size: 14px; font-family: inherit; }
 select { max-width: 260px; }
-button { background: #e8613c; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px;
-  font-size: 14px; cursor: pointer; white-space: nowrap; }
+button { background: #e8613c; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px;
+  font: 600 14px/1.25 var(--ui); letter-spacing: -.005em; cursor: pointer; white-space: nowrap; }
+h1, h2, h3, .heroName, .brand { letter-spacing: -.02em; }
 button.secondary { background: #333; }
 button.danger { background: #6a2a2a; }
 button.small { padding: 4px 9px; font-size: 13px; }
 button:disabled { opacity: .45; cursor: default; }
-label { white-space: nowrap; font-size: 14px; }
+label { white-space: nowrap; font-size: 14px; font-weight: 500; }
 kbd { background: #333; border-radius: 4px; padding: 1px 6px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; }
@@ -26,7 +41,7 @@ kbd { background: #333; border-radius: 4px; padding: 1px 6px; }
 header.top { display: flex; align-items: center; gap: 12px; padding: 8px 14px;
   background: #1a1a1a; border-bottom: 1px solid #2c2c2c; }
 .logo { width: 34px; height: 34px; }
-.brand { font-weight: 800; font-size: 20px; letter-spacing: .5px; margin-right: 8px;
+.brand { font-weight: 800; font-size: 20px; margin-right: 8px;
   background: linear-gradient(90deg, #ffcc4d, #ff5a3c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 .split { flex: 1; display: flex; min-height: 0; }
@@ -51,7 +66,7 @@ input[type=range] { accent-color: #e8613c; }
 
 .beatRow { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; background: #1a1a1a;
   border-radius: 8px; padding: 10px 14px; }
-.beatRow .big { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.beatRow .big { font-size: 26px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .beatLight { width: 34px; height: 34px; border-radius: 50%; background: #2a2a2a; transition: background .08s; }
 .beatLight.on { background: #ffcc4d; box-shadow: 0 0 18px #ffcc4d; }
 .beatLight.on.one { background: #ff5a3c; box-shadow: 0 0 22px #ff5a3c; }
@@ -59,14 +74,15 @@ input[type=range] { accent-color: #e8613c; }
 #upgrade { margin-top: 10px; }
 
 .mixer { margin-top: 10px; background: #1a1a1a; border-radius: 8px; padding: 8px 14px; }
-.mixer summary { cursor: pointer; color: #aaa; }
+.mixer summary { cursor: pointer; color: #aaa; font-weight: 600; }
+.mixGrid label { font-weight: 600; }
 .mixGrid { display: grid; grid-template-columns: 100px 1fr 46px; gap: 8px 12px; align-items: center; margin-top: 8px; }
 .mixGrid input { width: 100%; }
 .mixGrid output { color: #aaa; font-variant-numeric: tabular-nums; font-size: 13px; }
 
 #pasteBox { display: none; background: #1a1a1a; padding: 12px; border-radius: 8px; margin: 8px 0; }
 #pasteBox.open { display: block; }
-#pasteBox textarea { width: 100%; height: 300px; margin: 8px 0; font-family: Consolas, Menlo, monospace; }
+#pasteBox textarea { width: 100%; height: 300px; margin: 8px 0; font-family: var(--mono); }
 #sheetView { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 #sheetView[hidden] { display: none; }
 .toolbar { padding: 6px 0; }
@@ -75,13 +91,23 @@ input[type=range] { accent-color: #e8613c; }
 #tapBar button { margin-left: 6px; }
 #syncHint { min-height: 1.2em; }
 #sheetScroll { flex: 1; overflow: auto; min-height: 0; padding-bottom: 50vh; }
-#songTitle { font-size: 22px; margin: 6px 0 2px; }
-#songArtist { color: #aaa; margin-bottom: 12px; }
-#sheet { padding-left: 10px; font-family: Consolas, Menlo, "DejaVu Sans Mono", monospace; font-size: 20px; line-height: 1.35; }
-#sheet .line { white-space: pre; min-height: 1.35em; }
-#sheet .unit { margin-left: -10px; padding-left: 10px; border-radius: 4px; }
-.chord { color: #ffcc4d; font-weight: bold; }
-.section { color: #6fb3ff; font-weight: bold; }
+#songTitle { font-size: 28px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; margin: 8px 0 2px; }
+#songArtist { color: #aaa; margin-bottom: 14px; font-size: 16px; font-weight: 500; }
+/* chord sheet: monospace so chords stay exactly above their words */
+#sheet { padding-left: 10px; font-family: var(--mono); font-size: 20px; line-height: 1.42; font-weight: 450; color: var(--lyric);
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; letter-spacing: 0; }
+#sheet .line { white-space: pre; min-height: 1.42em; }
+#sheet .line.ch { margin-top: .3em; }
+#sheet .line.ch:first-child, #sheet .line.sec + .line.ch { margin-top: 0; }
+#sheet .unit { margin-left: -10px; padding-left: 10px; border-radius: 6px; }
+.chord { color: var(--chord); font-weight: 800; }
+.section { color: var(--section); font-weight: 800; }
+#sheet .line.sec { margin: .35em 0 .3em; min-height: 0; }
+#sheet .line.sec:first-child, #sheet .unit:first-child .line.sec:first-child { margin-top: .2em; }
+#sheet .section { display: inline-block; font-family: var(--ui); font-size: .68em; letter-spacing: .1em; text-transform: uppercase;
+  padding: .28em .7em; border-radius: 999px; background: rgba(124,192,255,.14); border: 1px solid rgba(124,192,255,.35);
+  background: color-mix(in srgb, var(--section) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--section) 35%, transparent); }
 
 body.stage .hide-stage { display: none !important; }
 body.stage .brand { margin-right: auto; }
@@ -128,8 +154,6 @@ body.light .beatRow, body.light .keyRow, body.light .mixer, body.light #pasteBox
 body.light .beatLight { background: #ddd; }
 body.light #divider { background: #ddd; }
 body.light .videoBox { background: #000; }
-body.light .chord { color: #c0392b; }
-body.light .section { color: #0b5cad; }
 body.light .combo ul { background: #fff; border-color: #999; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
 body.light .combo li small { color: #666; }
 body.light .capoHint { background: #e7f5e7; }
@@ -145,12 +169,12 @@ body.light .brand { background: linear-gradient(90deg, #e08e00, #d63a1c); -webki
 .overlay[hidden] { display: none; }
 .welcomeCard { text-align: center; max-width: 720px; padding: 30px; }
 .heroLogo { width: 150px; height: 150px; filter: drop-shadow(0 10px 30px rgba(255, 90, 60, .45)); }
-.heroName { font-size: 72px; font-weight: 900; margin: 10px 0 0; letter-spacing: 1px;
+.heroName { font-size: 72px; font-weight: 850; margin: 10px 0 0; letter-spacing: -.03em; line-height: 1.05;
   background: linear-gradient(90deg, #ffcc4d, #ff5a3c); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .tagline { font-size: 20px; color: #bbb; margin: 6px 0 30px; }
 .heroButtons { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
 .heroButtons button { font-size: 18px; padding: 14px 24px; }
-.recentTitle { margin: 30px 0 10px; color: #888; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; }
+.recentTitle { margin: 30px 0 10px; color: #888; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
 .recent { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .recent button { background: #262626; }
 .linkBtn { background: none; color: #aaa; margin-top: 26px; text-decoration: underline; }
@@ -185,9 +209,9 @@ body.light .linkBtn { background: none; color: #555; }
 .modal[hidden] { display: none; }
 .modalCard { background: #1b1b1b; border: 1px solid #333; border-radius: 12px; padding: 18px 22px; width: 100%; max-width: 760px; }
 .modalHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.modalHead h2 { margin: 0; font-size: 22px; }
+.modalHead h2 { margin: 0; font-size: 22px; font-weight: 750; }
 .modalCard h3 { margin: 18px 0 6px; font-size: 16px; }
-.modalCard textarea { width: 100%; height: 140px; margin: 6px 0; font-family: Consolas, Menlo, monospace; font-size: 13px; }
+.modalCard textarea { width: 100%; height: 140px; margin: 6px 0; font-family: var(--mono); font-size: 13px; }
 .slSongs { padding-left: 26px; margin: 12px 0; max-height: 46vh; overflow: auto; }
 .slSongs li { padding: 6px 4px; border-bottom: 1px solid #2a2a2a; display: flex; gap: 8px; align-items: center; }
 .slSongs li::marker { color: #888; }
@@ -219,10 +243,10 @@ body.gig #sheetScroll { padding-bottom: 30vh; }
   padding: 0 18px; background: #1a1a1a; border-top: 2px solid #e8613c; }
 #gigBar[hidden] { display: none; }
 .gigInfo { flex: 1; min-width: 0; }
-.gigNow { font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gigNow { font-size: 22px; font-weight: 750; letter-spacing: -.015em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gigNext { color: #aaa; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gigButtons { display: flex; gap: 22px; }
-.gigBtn { font-size: 22px; padding: 16px 26px; min-width: 130px; }
+.gigBtn { font-weight: 700; font-size: 22px; padding: 16px 26px; min-width: 130px; }
 .gigPlay { min-width: 170px; }
 .gigScroll { display: flex; gap: 6px; align-items: center; }
 #gigExit { align-self: flex-start; margin-top: 8px; }
@@ -234,7 +258,7 @@ body.light .gigNext { color: #555; }
 .shareBox { display: flex; gap: 20px; align-items: center; background: #fff; color: #111; border-radius: 10px; padding: 14px; margin: 10px 0; }
 .shareBox .muted { color: #555; }
 .shareQr svg { width: 220px; height: 220px; display: block; }
-.shareUrl { font-family: Consolas, monospace; font-size: 16px; word-break: break-all; }
+.shareUrl { font-family: var(--mono); font-size: 16px; word-break: break-all; }
 .shareCode { font-size: 28px; letter-spacing: 4px; }
 
 /* tablet app */
