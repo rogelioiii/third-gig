@@ -511,7 +511,7 @@ function phoneLayout(lines) {
   const lens = lines.map(l => l.replace(/\s+$/, '').length).filter(n => n).sort((x, y) => x - y);
   const longest = Math.max(20, lens[Math.floor(lens.length * 0.95)] || 0);
   const fit = avail / (longest * charWidth(100) / 100);           // size that fits the longest line
-  shownFont = Math.floor(Math.max(base * 0.8, Math.min(base, fit)));  // round down so the longest line still fits
+  shownFont = Math.round(Math.max(base * 0.8, Math.min(base, fit)));
   return Math.max(12, Math.floor(avail / charWidth(shownFont)));  // letters per line
 }
 const nonSpace = ch => ch !== undefined && ch !== ' ';
@@ -543,19 +543,19 @@ function render() {
   const unitOf = {}; units.forEach((u, k) => u.lines.forEach(l => unitOf[l] = k));
   const chordHTML = t => esc(t).replace(/\S+/g, x => isChord(x) ? '<span class="chord">' + x + '</span>' : x);
   const html = []; let open = -1;
-  const line = (h, cls) => html.push('<div class="line' + (cls ? ' ' + cls : '') + '">' + (h || ' ') + '</div>');
+  const line = h => html.push('<div class="line">' + (h || ' ') + '</div>');
   lines.forEach((raw, i) => {
     const k = unitOf[i];
     if (k !== undefined && units[k].lines[0] === i) { html.push(`<div class="unit" data-u="${k}">`); open = k; }
     const kind = b.kinds[i];
     if (kind === 'lyric' && hasInline(raw))
       line(esc(raw).replace(/\[([A-G][^\]\s]*)\]/g, (all, c) => isChord(c) ? '<span class="chord">[' + esc(transposeChord(c, steps, flats)) + ']</span>' : all));
-    else if (kind === 'section') line('<span class="section">' + esc(raw.trim().replace(/^\[\s*(.*?)\s*\]$/, '$1') || raw) + '</span>', 'sec');
+    else if (kind === 'section') line('<span class="section">' + esc(raw) + '</span>');
     else if (kind === 'chords' && cols && b.kinds[i + 1] === 'lyric' && unitOf[i + 1] === k && !hasInline(lines[i + 1])) {
-      splitPair(transposeLine(raw, steps, flats), lines[i + 1], cols).forEach(([c, l]) => { line(chordHTML(c), 'ch'); line(esc(l)); });
+      splitPair(transposeLine(raw, steps, flats), lines[i + 1], cols).forEach(([c, l]) => { line(chordHTML(c)); line(esc(l)); });
     } else if (kind === 'lyric' && cols && b.kinds[i - 1] === 'chords' && unitOf[i - 1] === k && !hasInline(raw)) {
       /* already drawn together with its chords */
-    } else if (kind === 'chords') line(chordHTML(transposeLine(raw, steps, flats)), 'ch');
+    } else if (kind === 'chords') line(chordHTML(transposeLine(raw, steps, flats)));
     else line(esc(raw));
     if (open >= 0 && units[open].lines[units[open].lines.length - 1] === i) { html.push('</div>'); open = -1; }
   });
@@ -573,8 +573,6 @@ function render() {
 }
 
 let refit = 0;
-/* the chord font is stored with the app; once it has loaded, measure and draw again so phone wrapping uses the real letter width */
-if (document.fonts) document.fonts.load('20px "JetBrains Mono"').then(() => document.fonts.ready).then(() => { if (sheet) render(); }).catch(() => {});
 const refitSoon = () => { clearTimeout(refit); refit = setTimeout(() => { if (sheet) render(); }, 150); };
 window.addEventListener('resize', () => { if (PHONE.matches || IS_TABLET) refitSoon(); });
 if (PHONE.addEventListener) PHONE.addEventListener('change', refitSoon);
