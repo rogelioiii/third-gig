@@ -92,6 +92,9 @@ input[type=range] { accent-color: #e8613c; }
 #syncHint { min-height: 1.2em; }
 #sheetScroll { flex: 1; overflow: auto; min-height: 0; padding-bottom: 50vh; }
 #songTitle { font-size: 28px; font-weight: 800; letter-spacing: -.025em; line-height: 1.15; margin: 8px 0 2px; }
+.titleRow { display: flex; align-items: flex-start; gap: 10px; }
+.titleText { flex: 1; min-width: 0; }
+.ctlToggle { display: none; margin-top: 8px; }
 #songArtist { color: #aaa; margin-bottom: 14px; font-size: 16px; font-weight: 500; }
 /* chord sheet: monospace so chords stay exactly above their words */
 #sheet { padding-left: 10px; font-family: var(--mono); font-size: 20px; line-height: 1.42; font-weight: 450; color: var(--lyric);
@@ -376,6 +379,14 @@ body.tablet .brand { white-space: nowrap; }
   .gigButtons { gap: 10px; }
   .gigBtn { font-size: 17px; padding: 10px 14px; min-width: 90px; }
   .gigPlay { min-width: 120px; }
+  /* chord controls tucked behind the "Controls" button so the chords get the screen */
+  .ctlToggle { display: inline-block; flex-shrink: 0; margin-top: 2px; }
+  body:not(.ctlOpen) #right > .row, body:not(.ctlOpen) #status2:empty, body:not(.ctlOpen) .toolbar,
+  body:not(.ctlOpen) #syncHint, body:not(.ctlOpen) #capoHint { display: none !important; }
+  .titleText { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
+  #songTitle { font-size: 19px; margin: 4px 0 2px; }
+  #songArtist { font-size: 14px; margin-bottom: 6px; }
+  body.gig .ctlToggle { display: none; }
 }
 #sheet.wrap .line { white-space: pre-wrap; }
 #sheetView > *:not(#sheetScroll), #right > *:not(#sheetView) { flex-shrink: 0; }
