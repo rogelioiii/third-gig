@@ -5,7 +5,8 @@ const VERSION = 'thirdgig-tablet-v13';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'static/style.css', 'static/app.js', 'static/gig.js',
   'static/tablet.js', 'static/pitch-worklet.js', 'static/logo.svg',
   'static/fonts/inter-latin-wght-normal.woff2', 'static/fonts/inter-latin-ext-wght-normal.woff2',
-  'static/fonts/jetbrains-mono-latin-wght-normal.woff2', 'static/fonts/jetbrains-mono-latin-ext-wght-normal.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+  'static/fonts/jetbrains-mono-latin-wght-normal.woff2', 'static/fonts/jetbrains-mono-latin-ext-wght-normal.woff2',
+  'static/fonts/iosevka-latin-400-normal.woff2', 'static/fonts/iosevka-latin-700-normal.woff2', 'static/fonts/inter-tight-latin-wght-normal.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -574,8 +574,12 @@ function render() {
 
 let refit = 0;
 /* the chord font is stored with the app; once it has loaded, measure and draw again so phone wrapping uses the real letter width */
-if (document.fonts) document.fonts.load('20px "JetBrains Mono"').then(() => document.fonts.ready).then(() => { if (sheet) render(); }).catch(() => {});
-const refitSoon = () => { clearTimeout(refit); refit = setTimeout(() => { if (sheet) render(); }, 150); };
+if (document.fonts) document.fonts.load('20px ' + getComputedStyle($('sheet')).fontFamily).then(() => document.fonts.ready).then(() => { if (sheet) render(); }).catch(() => {});
+const refitSoon = () => { clearTimeout(refit); refit = setTimeout(() => {
+  if (!sheet) return;
+  if (!document.fonts) return render();
+  document.fonts.load('20px ' + getComputedStyle($('sheet')).fontFamily).then(() => render(), () => render());  // phone and laptop use different fonts
+}, 150); };
 window.addEventListener('resize', () => { if (PHONE.matches || IS_TABLET) refitSoon(); });
 if (PHONE.addEventListener) PHONE.addEventListener('change', refitSoon);
 
