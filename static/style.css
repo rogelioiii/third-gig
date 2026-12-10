@@ -95,6 +95,8 @@ input[type=range] { accent-color: #e8613c; }
 .titleRow { display: flex; align-items: flex-start; gap: 10px; }
 .titleText { flex: 1; min-width: 0; }
 .ctlToggle { display: none; margin-top: 8px; }
+.phoneOnly { display: none; }
+@media (max-width: 700px) { .phoneOnly { display: inline-block; } }
 #songArtist { color: #aaa; margin-bottom: 14px; font-size: 16px; font-weight: 500; }
 /* chord sheet: monospace so chords stay exactly above their words */
 #sheet { padding-left: 10px; font-family: var(--mono); font-size: 20px; line-height: 1.42; font-weight: 450; color: var(--lyric);
@@ -291,19 +293,50 @@ body.tablet .brand { white-space: nowrap; }
   header.top button { padding: 8px 9px; font-size: 13px; }
   .logo { width: 26px; height: 26px; }
   .brand { font-size: 17px; margin-right: 0; }
-  #songCombo { order: 10; flex: 1 1 100%; max-width: none; }
-  /* the whole page scrolls: backtrack first, then the chords fill a full screen */
-  body:not(.gig) { height: auto; min-height: 100%; overflow: auto; }
-  body:not(.gig) .split { flex: none; }
-  body:not(.gig) #right { height: 100vh; height: 100dvh; }
+  /* header: one slim row (logo, song, save, ☰). ☰ shows the other buttons. */
+  header.top .brand { display: none; }
+  #songCombo { flex: 1 1 0; max-width: none; }
+  body:not(.menuOpen) header.top > button:not(#saveSong):not(#menuBtn) { display: none; }
+  /* one screen: a compact backtrack strip on top (video thumbnail + beat, then play bar), chords fill the rest */
+  #left { display: grid; grid-template-columns: 128px 1fr; column-gap: 10px; align-items: center; }
+  #left > * { grid-column: 1 / -1; }
+  #left > .videoBox { grid-column: 1; grid-row: 2; border-radius: 6px; }
+  #left > .beatRow { grid-column: 2; grid-row: 2; }
+  #left > .transport { grid-row: 3; }
+  body.noVideo #left > .beatRow { grid-column: 1 / -1; }
+  .countdown { font-size: 46px; }
+  .noVideo { font-size: 11px; padding: 4px; }
+  body:not(.mixOpen):not(.gig) #left > .row, body:not(.mixOpen):not(.gig) #left > .keyRow, body:not(.mixOpen):not(.gig) #left > .mixer,
+  body:not(.mixOpen):not(.gig) #left > .muted, body:not(.mixOpen):not(.gig) #upgrade, body:not(.mixOpen) .beatRow .opts,
+  body:not(.mixOpen):not(.gig) #left > .status:empty { display: none !important; }
+  body:not(.gig) .beatRow { gap: 10px; padding: 6px 8px; }
+  body:not(.gig) .beatRow .muted { font-size: 10px; }
+  body:not(.gig) .beatRow > div:has(#musicStart) { display: none; }
+  #mixToggle { margin-left: auto; }
+  body.mixOpen #left { max-height: 62vh; overflow: auto; }
+  body.mixOpen .beatRow .opts { flex-basis: 100%; }
+  body.mixOpen #left { display: block; }
+  body.mixOpen #left > .videoBox { width: 50%; margin-top: 8px; }
+  body.mixOpen #left > .beatRow { margin-top: 8px; }
+  body.menuOpen header.top { flex-wrap: wrap; }
+  body.menuOpen #songCombo { order: 10; flex: 1 1 100%; }
+  body.gig #mixToggle { display: none; }
+  /* chord controls fold away behind "Controls" (same as sideways) */
+  .ctlToggle { display: inline-block; flex-shrink: 0; margin-top: 2px; }
+  body:not(.ctlOpen) #right > .row, body:not(.ctlOpen) #status2:empty, body:not(.ctlOpen) .toolbar,
+  body:not(.ctlOpen) #syncHint, body:not(.ctlOpen) #capoHint { display: none !important; }
+  .titleText { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 10px; }
+  #songArtist { font-size: 14px; margin-bottom: 6px; }
+  body.gig .ctlToggle { display: none; }
+  #right { flex: 1; }
   .split { flex-direction: column; }
   #divider { display: none; }
   .pane { min-width: 0; padding: 8px 10px; }
-  #left { width: auto !important; flex: none; border-bottom: 2px solid #2c2c2c; }
+  #left { width: auto !important; flex: none; border-bottom: 2px solid #2c2c2c; padding-top: 6px; padding-bottom: 6px; }
   #right { min-height: 0; }
   .combo { min-width: 0; max-width: none; }
   .row input[type=text] { min-width: 0; }
-  .transport { gap: 8px; margin: 8px 0; }
+  .transport { gap: 8px; margin: 8px 0 0; }
   #play { width: 58px; height: 46px; }
   .time { min-width: 0; font-size: 13px; }
   .beatRow { gap: 12px; padding: 6px 10px; }
@@ -317,7 +350,7 @@ body.tablet .brand { white-space: nowrap; }
   .toolbar { gap: 6px; }
   .toolbar button { padding: 8px 10px; }
   .toolbar .sep { display: none; }
-  #songTitle { font-size: 19px; }
+  #songTitle { font-size: 19px; margin-top: 2px; }
   #sheet { padding-left: 4px; }
   #sheetScroll { padding-bottom: 40vh; }
   .countdown { font-size: 90px; }

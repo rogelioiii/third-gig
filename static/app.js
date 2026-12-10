@@ -592,6 +592,9 @@ function scrollTick(dt) {
   const px = Math.floor(scrollCarry);
   if (px) { scrollCarry -= px; $('sheetScroll').scrollTop += px; }
 }
+/* phone held upright: extra header buttons and the backtrack extras fold away so the chords get most of the screen */
+$('menuBtn').onclick = () => { const o = document.body.classList.toggle('menuOpen'); $('menuBtn').textContent = o ? '✕' : '☰'; };
+$('mixToggle').onclick = () => { const o = document.body.classList.toggle('mixOpen'); $('mixToggle').textContent = o ? '✕ Close' : '🎚 Mixer'; };
 /* phone held sideways: chord controls are tucked away so the chords get the screen */
 $('ctlToggle').onclick = () => {
   const open = document.body.classList.toggle('ctlOpen');
