@@ -13,13 +13,14 @@
 <link rel="stylesheet" href="static/style.css">
 </head>
 <body class="tablet">
-<div id="boot" style="position:fixed;inset:0;z-index:500;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font:18px system-ui,sans-serif"><div><div style="font-size:34px;font-weight:800;color:#ff8a3c;margin-bottom:14px">Third Gig</div><p style="margin:0;line-height:1.5">Loading…</p></div></div>
+<div id="boot" style="position:fixed;inset:0;z-index:500;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font:18px Inter,system-ui,sans-serif"><div><div style="font-size:34px;font-weight:800;color:#ff8a3c;margin-bottom:14px">Third Gig</div><p style="margin:0;line-height:1.5">Loading…</p></div></div>
 <header class="top">
   <img src="static/logo.svg" class="logo" alt="">
   <div class="brand">Third Gig</div>
   <div class="combo songCombo" id="songCombo"></div>
   <button id="saveSong" class="hide-stage" title="Save the backtrack, chords and all settings as one song">💾 Save song</button>
   <button class="danger hide-stage" id="delSong" title="Delete this song (keeps the backtrack and chords)">✕</button>
+  <button class="secondary phoneOnly" id="menuBtn" title="More buttons">☰</button>
   <span class="grow"></span>
   <button class="secondary" id="themeBtn" title="Switch between dark (night) and light (daylight) colours">☀️ Light</button>
   <button class="secondary toggle" id="videoBtn" title="Turn the video off to save laptop power">🎬 Video: On</button>
@@ -210,6 +211,7 @@ https://www.youtube.com/watch?v=..."></textarea>
         <label><input type="checkbox" id="clickOn"> Click during song</label>
         <button class="secondary small" id="toStart" title="Jump to just before the music starts">⏮ To music start</button>
       </div>
+      <button class="secondary small phoneOnly" id="mixToggle" title="Show or hide the key, mixer and options">🎚 Mixer</button>
     </div>
 
     <div class="keyRow">
@@ -286,8 +288,10 @@ Hello my friend"></textarea>
       <div id="capoHint" class="capoHint" hidden></div>
       <div id="syncHint" class="muted hide-stage"></div>
       <div id="sheetScroll">
-        <h2 id="songTitle"></h2>
-        <div id="songArtist"></div>
+        <div class="titleRow">
+          <div class="titleText"><h2 id="songTitle"></h2><div id="songArtist"></div></div>
+          <button class="secondary ctlToggle" id="ctlToggle" title="Show or hide the chord controls">⚙ Controls</button>
+        </div>
         <div id="sheet"></div>
       </div>
     </div>
